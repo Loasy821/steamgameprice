@@ -74,19 +74,21 @@
                 return;
             }
 
-            const url = `https://store.steampowered.com/api/appdetails?appids=${appId}&cc=${currency}&filters=price_overview`;
+            // CORS-safe Steam API fetch
+            const steamURL = `https://store.steampowered.com/api/appdetails?appids=${appId}&cc=${currency}&filters=price_overview`;
+            const url = `https://corsproxy.io/?${encodeURIComponent(steamURL)}`;
 
             fetch(url)
                 .then(res => res.json())
                 .then(data => {
-                    if (!data[appId].success) {
-                        result.innerHTML = "Invalid App ID.";
+                    if (!data[appId] || !data[appId].success) {
+                        result.innerHTML = "Invalid App ID or no data available.";
                         return;
                     }
 
                     const price = data[appId].data.price_overview;
                     if (!price) {
-                        result.innerHTML = "No price info available (maybe F2P?).";
+                        result.innerHTML = "No price info available (maybe free to play?).";
                         return;
                     }
 
@@ -96,8 +98,9 @@
                         Discount: ${price.discount_percent}%
                     `;
                 })
-                .catch(() => {
+                .catch(err => {
                     result.innerHTML = "Error fetching data.";
+                    console.error(err);
                 });
         }
     </script>
