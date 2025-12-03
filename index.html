@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Steam Price Checker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1b2838;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+        }
+        .box {
+            background: #2a475e;
+            padding: 20px;
+            border-radius: 10px;
+            width: 350px;
+        }
+        input, select, button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        button {
+            background: #66c0f4;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #3999d4;
+        }
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Steam Price Checker</h1>
+
+    <div class="box">
+        <label>Steam App ID:</label>
+        <input id="appId" type="number" placeholder="Example: 730">
+
+        <label>Select Currency:</label>
+        <select id="currency">
+            <option value="us">USD</option>
+            <option value="eu">EUR</option>
+            <option value="gb">GBP</option>
+            <option value="ca">CAD</option>
+            <option value="au">AUD</option>
+            <option value="jp">JPY</option>
+            <option value="br">BRL</option>
+        </select>
+
+        <button onclick="checkPrice()">Check Price</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function checkPrice() {
+            const appId = document.getElementById("appId").value;
+            const currency = document.getElementById("currency").value;
+            const result = document.getElementById("result");
+
+            if (!appId) {
+                result.innerHTML = "Please enter an App ID.";
+                return;
+            }
+
+            const url = `https://store.steampowered.com/api/appdetails?appids=${appId}&cc=${currency}&filters=price_overview`;
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data[appId].success) {
+                        result.innerHTML = "Invalid App ID.";
+                        return;
+                    }
+
+                    const price = data[appId].data.price_overview;
+                    if (!price) {
+                        result.innerHTML = "No price info available (maybe F2P?).";
+                        return;
+                    }
+
+                    result.innerHTML = `
+                        Final Price: ${price.final_formatted}<br>
+                        Original Price: ${price.initial_formatted}<br>
+                        Discount: ${price.discount_percent}%
+                    `;
+                })
+                .catch(() => {
+                    result.innerHTML = "Error fetching data.";
+                });
+        }
+    </script>
+
+</body>
+</html>
